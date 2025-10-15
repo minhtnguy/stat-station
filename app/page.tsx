@@ -1,103 +1,162 @@
+"use client";
 import Image from "next/image";
+import data from "@/public/data.json";
+import { useEffect, useState } from "react";
+
+type Arrival = {
+	inMinutes: number | null;
+	delayMinutes: number;
+	route: string | null;
+	destination: string | null;
+	headsign: string | null;
+};
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+	const [trainData, setTrainData] = useState<any>(null);
+	const [error, setError] = useState<string | null>(null);
+	const [currentAthlete, setCurrentAthlete] = useState({
+		name: "???",
+		team: "",
+		image: "",
+		fact: "",
+	});
+	const [audio, setAudio] = useState<HTMLAudioElement | null>(null);
+	const [isPlaying, setIsPlaying] = useState(false);
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
-  );
+	// Initialize audio
+	useEffect(() => {
+		const audioElement = new Audio("/subway-sounds.mp3");
+		audioElement.loop = true;
+		audioElement.volume = 0.3; // Set volume to 30%
+		setAudio(audioElement);
+
+		return () => {
+			audioElement.pause();
+			audioElement.src = "";
+		};
+	}, []);
+
+	// Function to toggle audio playback
+	const toggleAudio = () => {
+		if (!audio) return;
+
+		if (isPlaying) {
+			audio.pause();
+			setIsPlaying(false);
+		} else {
+			audio.play().catch(console.error);
+			setIsPlaying(true);
+		}
+	};
+
+	useEffect(() => {
+		let alive = true;
+
+		async function tick() {
+			try {
+				const r = await fetch("/api/jayst_c_arrivals", { cache: "no-store" });
+				if (!r.ok) throw new Error(`HTTP ${r.status}`);
+				const j = await r.json();
+				if (alive) {
+					setTrainData(j);
+					setError(null);
+				}
+			} catch (e: any) {
+				if (alive) setError(e?.message ?? "Fetch error");
+			}
+		}
+
+		tick();
+		const id = setInterval(tick, 5000);
+		return () => {
+			alive = false;
+			clearInterval(id);
+		};
+	}, []);
+
+	// Function to map arrival minutes to athlete number
+	const getAthleteForArrivalTime = (inMinutes: number | null) => {
+		if (inMinutes === null)
+			return { name: "???", team: "", image: "", fact: "" };
+
+		// Map arrival minutes to athlete numbers (1-20)
+		const athleteNumber = Math.min(Math.max(1, Math.ceil(inMinutes)), 20);
+		const athleteKey = athleteNumber.toString() as keyof typeof data;
+
+		return data[athleteKey] ?? { name: "???", team: "", image: "", fact: "" };
+	};
+
+	const arrivals: Arrival[] = trainData?.arrivals ?? [];
+	const nextArrival = arrivals[0]; // Get the next arrival
+	const athleteForDisplay = nextArrival
+		? getAthleteForArrivalTime(nextArrival.inMinutes)
+		: currentAthlete;
+
+	return (
+		<div>
+			<div className="bg-black text-white w-full h-12 flex items-center justify-between p-8">
+				<p className="text-2xl font-bold">Stat Station</p>
+				<button
+					onClick={toggleAudio}
+					className="bg-white text-black px-3 text-sm py-2 rounded-lg hover:bg-gray-200 transition-colors"
+				>
+					{isPlaying ? "🔊" : "🔇"}
+				</button>
+			</div>
+			<div className="w-full h-full p-16 items-center flex gap-6">
+				<p className="text-5xl font-bold">The Manhattan bound</p>
+				<Image src="/c.svg" alt="C Line" width={75} height={75} />
+				<p className="text-5xl font-bold">line to 168th Street</p>
+			</div>
+			<div className="w-full h-full p-16 items-center flex gap-6">
+				<p className="text-5xl font-bold">from Jay St-MetroTech is</p>
+				<div className="flex flex-col items-center gap-4">
+					{athleteForDisplay?.image ? (
+						<Image
+							src={athleteForDisplay.image}
+							alt={athleteForDisplay.name}
+							width={200}
+							height={200}
+						/>
+					) : (
+						<div className="w-[200px] h-[200px] bg-gray-300 flex items-center justify-center text-gray-600">
+							No Image
+						</div>
+					)}
+					<div className="text-center gap-2">
+						<h3 className="text-lg font-bold text-black">
+							{athleteForDisplay?.name}
+						</h3>
+						<p className="text-base text-gray-800 max-w-md">
+							{athleteForDisplay?.fact}
+						</p>
+						<p className="text-sm text-gray-500 max-w-md">
+							{athleteForDisplay?.team}
+						</p>
+					</div>
+				</div>
+				<p className="text-5xl font-bold">
+					{nextArrival?.inMinutes === 1 ? "minute" : "minutes"} away.
+				</p>
+			</div>
+			<Image src="/train.png" alt="Subway" width={1440} height={500} />
+
+			{/* Debug info - remove in production */}
+			<div className="p-4 bg-gray-100 text-sm">
+				<p>Train data loaded: {trainData ? "Yes" : "No"}</p>
+				<p>Error: {error || "None"}</p>
+				<p>Total arrivals: {arrivals.length}</p>
+				{nextArrival && (
+					<>
+						<p>Next arrival: {nextArrival.inMinutes} minutes</p>
+						<p>Showing athlete: {athleteForDisplay?.name}</p>
+						{nextArrival.delayMinutes ? (
+							<p>Delay: {nextArrival.delayMinutes}m</p>
+						) : null}
+					</>
+				)}
+				{arrivals.length === 0 && trainData && <p>No C train arrivals found</p>}
+			</div>
+		</div>
+	);
 }

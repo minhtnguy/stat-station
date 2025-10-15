@@ -1,0 +1,122 @@
+{
+	"1": {
+		"name": "Pee Wee Reese",
+		"team": "Brooklyn Dodgers",
+		"image": "/athletes/1.svg",
+		"fact": "10-time All-Star and World Series Champion"
+	},
+	"2": {
+		"name": "Derek Jeter",
+		"team": "New York Yankees",
+		"image": "/athletes/2.svg",
+		"fact": "5x World Series Champion"
+	},
+	"3": {
+		"name": "Babe Ruth",
+		"team": "Yankees",
+		"image": "/athletes/3.svg",
+		"fact": "The Sultan of Swat — transformed baseball in the 1920s"
+	},
+	"4": {
+		"name": "Lou Gehrig",
+		"team": "New York Yankees",
+		"image": "/athletes/4.svg",
+		"fact": "\"Iron Horse,\" 2× MVP, farewell speech legend"
+	},
+	"5": {
+		"name": "David Wright",
+		"team": "Mets",
+		"image": "/athletes/5.svg",
+		"fact": "\"Captain America,\" 7x All-Star, Mets cornerstone"
+	},
+	"6": {
+		"name": "Kristap Porzingis",
+		"team": "New York Knicks",
+		"image": "/athletes/6.svg",
+		"fact": "Knicks legend, Fourth Overall Pick in 2015 NBA Draft"
+	},
+	"7": {
+		"name": "Carmelo Anthony",
+		"team": "New York Knicks",
+		"image": "/athletes/7.svg",
+		"fact": "Knicks legend, 10x All-Star"
+	},
+	"8": {
+		"name": "Yogi Berra",
+		"team": "New York Yankees",
+		"image": "/athletes/8.svg",
+		"fact": "10x World Series champion, \"It ain't over till it's over\""
+	},
+	"9": {
+		"name": "Natasha Cloud",
+		"team": "New York Liberty",
+		"image": "/athletes/9.svg",
+		"fact": "WNBA star, 2x All-Star"
+	},
+	"10": {
+		"name": "Eli Manning",
+		"team": "New York Giants",
+		"image": "/athletes/10.svg",
+		"fact": "2x Super Bowl MVP"
+	},
+	"11": {
+		"name": "Jalen Brunson",
+		"team": "New York Knicks",
+		"image": "/athletes/11.svg",
+		"fact": "2024 breakout star, playoff heroics"
+	},
+	"12": {
+		"name": "Joe Namath",
+		"team": "New York Jets",
+		"image": "/athletes/12.svg",
+		"fact": "Super Bowl III guarantee, NYC swagger"
+	},
+	"13": {
+		"name": "Odell Beckham Jr.",
+		"team": "New York Giants",
+		"image": "/athletes/13.svg",
+		"fact": "New York Giants legend, 2x Pro Bowl"
+	},
+	"14": {
+		"name": "Gil Hodges",
+		"team": "Brooklyn Dodgers",
+		"image": "",
+		"fact": "Guided '69 Mets to Miracle World Series"
+	},
+	"15": {
+		"name": "Earl Monroe",
+		"team": "New York Knicks",
+		"image": "",
+		"fact": "Knicks legend, 2x All-Star"
+	},
+	"16": {
+		"name": "Whitey Ford",
+		"team": "Yankees",
+		"image": "",
+		"fact": "6x World Series champ, 236 career wins"
+	},
+	"17": {
+		"name": "Jeremy Lin",
+		"team": "New York Knicks",
+		"image": "",
+		"fact": "Linsanity: 2012 playoff heroics"
+	},
+	"18": {
+		"name": "Daryl Strawberry",
+		"team": "New York Mets",
+		"image": "",
+		"fact": "Mets legend, 2x All-Star"
+	},
+	"19": {
+		"name": "Willis Reed",
+		"team": "New York Knicks",
+		"image": "",
+		"fact": "Limped onto court in 1970 Finals, inspired team"
+	},
+	"20": {
+		"name": "Sabrina Ionescu",
+		"team": "Liberty",
+		"image": "",
+		"fact": "WNBA star, 3-point record holder"
+	}
+}
